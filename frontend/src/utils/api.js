@@ -1,0 +1,172 @@
+/**
+ * Centralized API client for Farsly frontend.
+ * All backend requests go through this module to avoid hardcoded URLs.
+ */
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+/**
+ * Get the stored JWT token.
+ */
+function getToken() {
+  try {
+    const stored = localStorage.getItem('farsly_token');
+    return stored || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Store the JWT token.
+ */
+export function setToken(token) {
+  if (token) {
+    localStorage.setItem('farsly_token', token);
+  } else {
+    localStorage.removeItem('farsly_token');
+  }
+}
+
+/**
+ * Core fetch wrapper with auth headers and error handling.
+ * @param {string} endpoint  e.g. '/api/auth/login'
+ * @param {object} options   fetch options override
+ * @returns {Promise<any>}   parsed JSON body
+ */
+async function request(endpoint, options = {}) {
+  const url = `${API_BASE}${endpoint}`;
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  const token = getToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  // Parse JSON body (handle empty responses)
+  let data;
+  const contentType = res.headers.get('content-type');
+  if (contentType && contentType.includes('application/json')) {
+    data = await res.json();
+  } else {
+    data = {};
+  }
+
+  if (!res.ok) {
+    const error = new Error(data.error || `Request failed with status ${res.status}`);
+    error.status = res.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+/* ──────────────────────────────────────────
+   Auth API
+   ────────────────────────────────────────── */
+
+export async function apiLogin(email, password) {
+  const data = await request('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  if (data.token) {
+    setToken(data.token);
+  }
+  return data;
+}
+
+export async function apiRegister(name, email, password, role = 'customer') {
+  const data = await request('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, password, role }),
+  });
+  if (data.token) {
+    setToken(data.token);
+  }
+  return data;
+}
+
+export async function apiGetMe() {
+  return request('/api/auth/me');
+}
+
+export function apiLogout() {
+  setToken(null);
+}
+
+/* ──────────────────────────────────────────
+   Menu API
+   ────────────────────────────────────────── */
+
+export async function apiGetMenu() {
+  return request('/api/menu');
+}
+
+export async function apiGetMenuItem(id) {
+  return request(`/api/menu/${id}`);
+}
+
+export async function apiCreateMenuItem(itemData) {
+  return request('/api/menu', {
+    method: 'POST',
+    body: JSON.stringify(itemData),
+  });
+}
+
+export async function apiUpdateMenuItem(id, itemData) {
+  return request(`/api/menu/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(itemData),
+  });
+}
+
+export async function apiDeleteMenuItem(id) {
+  return request(`/api/menu/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+/* ──────────────────────────────────────────
+   Orders API
+   ────────────────────────────────────────── */
+
+export async function apiGetOrders() {
+  return request('/api/orders');
+}
+
+export async function apiGetOrder(id) {
+  return request(`/api/orders/${id}`);
+}
+
+export async function apiCreateOrder(orderData) {
+  return request('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify(orderData),
+  });
+}
+
+export async function apiUpdateOrderStatus(orderId, status) {
+  return request(`/api/orders/${orderId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+/* ──────────────────────────────────────────
+   Health check
+   ────────────────────────────────────────── */
+
+export async function apiHealthCheck() {
+  return request('/api/health');
+}
