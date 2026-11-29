@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import db from '../database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { resolveTierForPoints } from './membership.js';
+import { evaluatePromoCode } from '../utils/promos.js';
 
 const router = Router();
 
@@ -65,12 +67,25 @@ router.get('/:id', authenticate, (req, res) => {
 });
 
 /* ──────────────────────────────────────────
+   POST /api/orders/validate-promo  –  authenticated customer
+   Validates a promo code against current subtotal
+   ────────────────────────────────────────── */
+router.post('/validate-promo', authenticate, authorize('customer'), (req, res) => {
+  const { promoCode, subtotal = 0 } = req.body || {};
+  const result = evaluatePromoCode(promoCode, Number(subtotal) || 0);
+  if (!result.valid) {
+    return res.status(400).json({ error: result.error });
+  }
+  return res.json(result);
+});
+
+/* ──────────────────────────────────────────
    POST /api/orders  –  customers only
    Creates a new order, server-side price verification
    ────────────────────────────────────────── */
 router.post('/', authenticate, authorize('customer'), (req, res) => {
   try {
-    const { items, orderType, notes } = req.body;
+    const { items, orderType, notes, promoCode } = req.body;
 
     // Validate items
     if (!Array.isArray(items) || items.length === 0) {
@@ -113,14 +128,59 @@ router.post('/', authenticate, authorize('customer'), (req, res) => {
     const orderId = `ORD-${Date.now()}`;
     const type = orderType || 'Takeaway';
 
+    // Free delivery promotion rules:
+    // Delivery orders over $30.00 qualify for free delivery ($0.00).
+    // Otherwise standard delivery fee of $3.00 applies.
+    const FREE_DELIVERY_THRESHOLD = 30.0;
+    const STANDARD_DELIVERY_FEE = 3.0;
+
+    let deliveryFee = 0;
+    if (type.toLowerCase() === 'delivery') {
+      deliveryFee = totalPrice >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+    }
+
+    let discountAmount = 0;
+    let appliedPromoNote = '';
+    if (promoCode && typeof promoCode === 'string' && promoCode.trim()) {
+      const promoEval = evaluatePromoCode(promoCode, totalPrice);
+      if (!promoEval.valid) {
+        return res.status(400).json({ error: promoEval.error });
+      }
+      discountAmount = promoEval.discountAmount;
+      appliedPromoNote = `[Promo ${promoEval.promo.code}: -$${discountAmount.toFixed(2)}]`;
+    }
+
+    const finalTotalPrice = Number(Math.max(0, totalPrice - discountAmount + deliveryFee).toFixed(2));
+    const combinedNotes = [notes, appliedPromoNote].filter(Boolean).join(' ').trim();
+
     db.prepare(`
       INSERT INTO orders (id, customer_id, customer_name, order_type, items, total_price, status, notes, created_at)
       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, datetime('now'))
     `).run(
       orderId, req.user.id, customerName, type,
-      JSON.stringify(verifiedItems), totalPrice,
-      notes || ''
+      JSON.stringify(verifiedItems), finalTotalPrice,
+      combinedNotes
     );
+
+    // Award Farsly Club loyalty points (1 pt / $1) if customer is enrolled and active
+    try {
+      const earnedPoints = Math.floor(finalTotalPrice);
+      const membership = db.prepare('SELECT * FROM memberships WHERE user_id = ?').get(req.user.id);
+      if (membership && membership.status === 'active' && earnedPoints > 0) {
+        const nextLifetime = membership.lifetime_points + earnedPoints;
+        const nextTier = resolveTierForPoints(nextLifetime, membership.tier);
+        db.prepare(`
+          UPDATE memberships
+          SET points = points + ?,
+              lifetime_points = ?,
+              tier = ?,
+              updated_at = datetime('now')
+          WHERE user_id = ?
+        `).run(earnedPoints, nextLifetime, nextTier, req.user.id);
+      }
+    } catch (memberErr) {
+      console.warn('Non-fatal membership points update skipped:', memberErr.message);
+    }
 
     const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
     res.status(201).json(formatOrder(row));
@@ -136,7 +196,7 @@ router.post('/', authenticate, authorize('customer'), (req, res) => {
 router.patch('/:id/status', authenticate, authorize('restaurant'), (req, res) => {
   try {
     const { status } = req.body;
-    const validStatuses = ['pending', 'processing', 'completed'];
+    const validStatuses = ['pending', 'processing', 'completed', 'cancelled'];
 
     if (!status || !validStatuses.includes(status)) {
       return res.status(400).json({
@@ -156,6 +216,41 @@ router.patch('/:id/status', authenticate, authorize('restaurant'), (req, res) =>
   } catch (err) {
     console.error('PATCH /api/orders/:id/status error:', err);
     res.status(500).json({ error: 'Failed to update order status.' });
+  }
+});
+
+/* ──────────────────────────────────────────
+   POST /api/orders/:id/cancel  –  customer only
+   Cancel a pending order belonging to the logged-in customer
+   ────────────────────────────────────────── */
+router.post('/:id/cancel', authenticate, authorize('customer'), (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+
+    // Verify ownership
+    if (existing.customer_id !== req.user.id) {
+      return res.status(403).json({ error: 'You do not have access to cancel this order.' });
+    }
+
+    // Only allow cancelling orders that are still pending
+    if (existing.status !== 'pending') {
+      return res.status(400).json({
+        error: `Cannot cancel an order with status "${existing.status}". Only pending orders can be cancelled.`
+      });
+    }
+
+    db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").run(id);
+
+    const updatedRow = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    res.json(formatOrder(updatedRow));
+  } catch (err) {
+    console.error('POST /api/orders/:id/cancel error:', err);
+    res.status(500).json({ error: 'Failed to cancel order.' });
   }
 });
 

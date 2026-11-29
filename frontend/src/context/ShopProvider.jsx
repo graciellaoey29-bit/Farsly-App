@@ -21,6 +21,15 @@ export const ShopProvider = ({ children }) => {
     }
   });
 
+  const [appliedPromo, setAppliedPromo] = useState(() => {
+    try {
+      const stored = localStorage.getItem('farsly_promo');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem('farsly_favorites', JSON.stringify(favorites));
   }, [favorites]);
@@ -28,6 +37,14 @@ export const ShopProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('farsly_cart', JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    if (appliedPromo) {
+      localStorage.setItem('farsly_promo', JSON.stringify(appliedPromo));
+    } else {
+      localStorage.removeItem('farsly_promo');
+    }
+  }, [appliedPromo]);
 
   // --- Favorites Logic ---
   const isFavorite = (id) => favorites.some((fav) => fav.id === id);
@@ -116,7 +133,28 @@ export const ShopProvider = ({ children }) => {
 
   const clearCart = () => {
     setCart([]);
+    setAppliedPromo(null);
   };
+
+  const applyPromo = (promoObj) => {
+    setAppliedPromo(promoObj || null);
+  };
+
+  const clearPromo = () => {
+    setAppliedPromo(null);
+  };
+
+  const promoDiscount = (() => {
+    if (!appliedPromo || cartSubtotal <= 0) return 0;
+    if (appliedPromo.minSubtotal && cartSubtotal < appliedPromo.minSubtotal) return 0;
+    if (appliedPromo.discountType === 'percent') {
+      return Number(((cartSubtotal * appliedPromo.discountValue) / 100).toFixed(2));
+    }
+    if (appliedPromo.discountType === 'fixed') {
+      return Number(Math.min(cartSubtotal, appliedPromo.discountValue).toFixed(2));
+    }
+    return 0;
+  })();
 
   return (
     <ShopContext.Provider
@@ -132,7 +170,11 @@ export const ShopProvider = ({ children }) => {
         clearCart,
         cartCount,
         cartSubtotal,
-        formatPrice
+        formatPrice,
+        appliedPromo,
+        applyPromo,
+        clearPromo,
+        promoDiscount,
       }}
     >
       {children}

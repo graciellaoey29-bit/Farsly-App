@@ -1,10 +1,23 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
+import { AuthContext } from './AuthContext';
 import { apiGetOrders, apiUpdateOrderStatus } from '../utils/api';
 
 const OrdersContext = createContext(null);
 
+function parseOrderTimestamp(ts) {
+  if (!ts) return 0;
+  const normalized = String(ts).includes('T')
+    ? ts
+    : `${String(ts).replace(' ', 'T')}Z`;
+  const time = new Date(normalized).getTime();
+  return Number.isNaN(time) ? 0 : time;
+}
+
 export const OrdersProvider = ({ children }) => {
+  const auth = useContext(AuthContext);
+  const userId = auth?.user?.id || null;
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(() => {
     try {
@@ -16,6 +29,14 @@ export const OrdersProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   const refreshOrders = useCallback(async () => {
+    const token = localStorage.getItem('farsly_token');
+    if (!token) {
+      setOrders([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const data = await apiGetOrders();
@@ -29,10 +50,22 @@ export const OrdersProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem('farsly_token');
-    if (!token) return;
-
     let isMounted = true;
+    const token = localStorage.getItem('farsly_token');
+
+    if (!token || !userId) {
+      Promise.resolve().then(() => {
+        if (isMounted) {
+          setOrders([]);
+          setError(null);
+          setLoading(false);
+        }
+      });
+      return () => {
+        isMounted = false;
+      };
+    }
+
     apiGetOrders()
       .then((data) => {
         if (isMounted) {
@@ -54,22 +87,34 @@ export const OrdersProvider = ({ children }) => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [userId]);
 
   /**
    * Add a new order at the front of the list.
-   * Can be consumed by Customer ordering flow.
    */
   const addOrder = (newOrder) => {
-    setOrders((prevOrders) => [newOrder, ...prevOrders]);
+    setOrders((prevOrders) => {
+      const filtered = prevOrders.filter((o) => o.id !== newOrder.id);
+      return [newOrder, ...filtered];
+    });
   };
 
   /**
+   * Update an order locally (e.g., from live polling on OrderTracking).
+   */
+  const syncOrder = useCallback((updatedOrder) => {
+    if (!updatedOrder?.id) return;
+    setOrders((prevOrders) => {
+      const exists = prevOrders.some((o) => o.id === updatedOrder.id);
+      if (!exists) return [updatedOrder, ...prevOrders];
+      return prevOrders.map((o) => (o.id === updatedOrder.id ? updatedOrder : o));
+    });
+  }, []);
+
+  /**
    * Update order status on backend and immutably update state.
-   * Automatically updates stats and recentOrders via useMemo.
    */
   const updateOrderStatus = async (orderId, newStatus) => {
-    // Optimistic update
     setOrders((prevOrders) =>
       prevOrders.map((order) =>
         order.id === orderId ? { ...order, status: newStatus } : order
@@ -85,18 +130,17 @@ export const OrdersProvider = ({ children }) => {
       );
       return updated;
     } catch (err) {
-      // Revert on failure
       refreshOrders();
       throw err;
     }
   };
 
   /**
-   * Sort orders from newest to oldest based on ISO timestamp, capped at 5 items.
+   * Sort orders from newest to oldest based on timestamp, capped at 5 items.
    */
   const recentOrders = useMemo(() => {
     return [...orders]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .sort((a, b) => parseOrderTimestamp(b.createdAt) - parseOrderTimestamp(a.createdAt))
       .slice(0, 5);
   }, [orders]);
 
@@ -108,7 +152,7 @@ export const OrdersProvider = ({ children }) => {
       total: orders.length,
       pending: orders.filter((o) => o.status === 'pending').length,
       processing: orders.filter((o) => o.status === 'processing').length,
-      completed: orders.filter((o) => o.status === 'completed').length
+      completed: orders.filter((o) => o.status === 'completed').length,
     };
   }, [orders]);
 
@@ -120,9 +164,10 @@ export const OrdersProvider = ({ children }) => {
     error,
     refreshOrders,
     addOrder,
+    syncOrder,
     updateOrderStatus,
     loadDemoOrders: refreshOrders,
-    clearOrders: () => setOrders([])
+    clearOrders: () => setOrders([]),
   };
 
   return (

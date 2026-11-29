@@ -1,0 +1,388 @@
+.membership-page {
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.membership-main {
+  padding-top: var(--space-3xl);
+  padding-bottom: var(--space-7xl);
+}
+
+/* Toast / Feedback Banner */
+.membership-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-2xl);
+  font-size: var(--text-md);
+  font-weight: var(--font-medium);
+}
+
+.membership-toast--success {
+  background: #e9f4ee;
+  color: var(--color-primary);
+  border: 1px solid rgba(63, 95, 82, 0.2);
+}
+
+.membership-toast--error {
+  background: #faeaea;
+  color: #963838;
+  border: 1px solid rgba(198, 95, 95, 0.25);
+}
+
+.membership-toast-close {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: inherit;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+/* Hero Digital Membership Card */
+.membership-hero-card {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-4xl);
+  box-shadow: var(--shadow-xl);
+  margin-bottom: var(--space-5xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.membership-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+.membership-brand-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-heading);
+  letter-spacing: 0.12em;
+  font-size: var(--text-md);
+  color: var(--color-surface);
+}
+
+.membership-tier-pill {
+  background: var(--color-accent);
+  color: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+}
+
+.membership-tier-pill--expired {
+  background: var(--color-error);
+}
+
+.membership-hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-4xl);
+  align-items: end;
+}
+
+.membership-hero-name {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  color: var(--color-surface);
+  margin-bottom: var(--space-xs);
+}
+
+.membership-hero-meta {
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: var(--space-2xl);
+}
+
+.membership-progress-block {
+  max-width: 440px;
+}
+
+.membership-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: var(--space-sm);
+}
+
+.membership-progress-percent {
+  color: var(--color-accent);
+  font-weight: var(--font-bold);
+}
+
+.membership-progress-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.membership-progress-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.membership-points-panel {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-xl);
+  padding: var(--space-2xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-lg);
+}
+
+.membership-points-label {
+  display: block;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.membership-points-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-4xl);
+  color: var(--color-surface);
+  line-height: 1.1;
+}
+
+.membership-rate-badge {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-surface);
+  white-space: nowrap;
+}
+
+.membership-expired-banner {
+  margin-top: var(--space-2xl);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: rgba(198, 95, 95, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.membership-nonmember-desc {
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.65;
+  max-width: 580px;
+  margin-bottom: var(--space-2xl);
+}
+
+.membership-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* Section Headings */
+.membership-section {
+  margin-bottom: var(--space-6xl);
+}
+
+.membership-section-header {
+  margin-bottom: var(--space-2xl);
+}
+
+.membership-section-header h2 {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-xs);
+}
+
+.membership-section-header p {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
+/* Tiers Grid */
+.membership-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2xl);
+}
+
+.membership-tier-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-3xl);
+  border: 1.5px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.membership-tier-card.active {
+  border-color: var(--color-accent);
+  background: #fffaf7;
+  box-shadow: var(--shadow-md);
+}
+
+.membership-tier-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.membership-tier-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.membership-tier-name {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+}
+
+.membership-tier-range {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.membership-tier-perks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.membership-tier-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.membership-tier-check {
+  color: var(--color-sage-dark);
+  font-weight: var(--font-bold);
+}
+
+/* Vouchers Grid */
+.membership-vouchers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2xl);
+}
+
+.membership-voucher-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-2xl);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl);
+}
+
+.membership-voucher-code {
+  display: inline-block;
+  border: 1px dashed var(--color-accent);
+  color: var(--color-accent-dark);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-md);
+}
+
+.membership-voucher-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-xs);
+}
+
+.membership-voucher-desc {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* Redemption History */
+.membership-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.membership-history-row {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg) var(--space-2xl);
+  border: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.membership-history-title {
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  margin-bottom: 2px;
+}
+
+.membership-history-meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.membership-history-points {
+  font-weight: var(--font-bold);
+  color: var(--color-accent-dark);
+  white-space: nowrap;
+}
+
+.membership-skeleton-hero {
+  height: 240px;
+  border-radius: var(--radius-2xl);
+  margin-bottom: var(--space-4xl);
+}
+
+@media (max-width: 960px) {
+  .membership-hero-grid,
+  .membership-tiers-grid,
+  .membership-vouchers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .membership-hero-card {
+    padding: var(--space-2xl);
+  }
+
+  .membership-points-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

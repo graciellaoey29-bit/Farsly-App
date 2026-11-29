@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import './Navbar.css';
 
 const CUSTOMER_NAV_LINKS = [
   { label: 'Dashboard', to: '/customer' },
   { label: 'Menu', to: '/menu' },
+  { label: 'Membership', to: '/membership' },
 ];
 
 const Navbar = ({
@@ -166,41 +168,49 @@ const Navbar = ({
       </div>
 
       {/* Mobile Menu Dropdown */}
-      {isOpen && (
-        <div className="farsly-navbar-mobile-menu mobile-only">
-          <ul className="farsly-navbar-mobile-links">
-            {resolvedLinks.map((link, idx) => (
-              <li key={idx}>
-                <Link
-                  to={resolveTo(link)}
-                  onClick={closeMobile}
-                  className={`farsly-navbar-mobile-link ${isActiveLink(link) ? 'active' : ''}`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="farsly-navbar-mobile-menu mobile-only"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ul className="farsly-navbar-mobile-links">
+              {resolvedLinks.map((link, idx) => (
+                <li key={idx}>
+                  <Link
+                    to={resolveTo(link)}
+                    onClick={closeMobile}
+                    className={`farsly-navbar-mobile-link ${isActiveLink(link) ? 'active' : ''}`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
-          {showAuth && !user && (
-            <div className="farsly-navbar-mobile-auth">
-              <button className="farsly-navbar-btn-login" onClick={onLogin}>Log in</button>
-              <button className="farsly-navbar-btn-signup" onClick={onSignup}>Sign up</button>
-            </div>
-          )}
+            {showAuth && !user && (
+              <div className="farsly-navbar-mobile-auth">
+                <button className="farsly-navbar-btn-login" onClick={onLogin}>Log in</button>
+                <button className="farsly-navbar-btn-signup" onClick={onSignup}>Sign up</button>
+              </div>
+            )}
 
-          {user && (
-            <div className="farsly-navbar-mobile-auth">
-              <span className="farsly-navbar-user-name" style={{ marginBottom: '12px', display: 'block' }}>
-                {user.name} ({user.role})
-              </span>
-              {onLogout && (
-                <button className="farsly-navbar-btn-login" onClick={onLogout}>Logout</button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+            {user && (
+              <div className="farsly-navbar-mobile-auth">
+                <span className="farsly-navbar-user-name" style={{ marginBottom: '12px', display: 'block' }}>
+                  {user.name} ({user.role})
+                </span>
+                {onLogout && (
+                  <button className="farsly-navbar-btn-login" onClick={onLogout}>Logout</button>
+                )}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };

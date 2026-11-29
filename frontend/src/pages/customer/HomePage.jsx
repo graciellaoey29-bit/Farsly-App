@@ -1,9 +1,11 @@
 import { useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { AuthContext } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar';
 import Button from '../../components/Button';
 import CardMenu from '../../components/CardMenu';
+import { Reveal, StaggerGrid, StaggerItem } from '../../components/Motion';
 import signatureBowls from '../../data/signatureBowls';
 import { ShopContext } from '../../context/ShopContext';
 import './HomePage.css';
@@ -11,6 +13,7 @@ import './HomePage.css';
 const customerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Menu', href: '/menu' },
+  { label: 'Membership', href: '/membership' },
 ];
 
 const HomePage = () => {
@@ -44,7 +47,12 @@ const HomePage = () => {
             ══════════════════════════════════ */}
         <section className="hero">
           <div className="container hero-inner">
-            <div className="hero-content">
+            <motion.div
+              className="hero-content"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
               <span className="eyebrow">Premium &amp; Healthy</span>
               <h1 className="hero-title">
                 Freshly made.<br />
@@ -56,23 +64,34 @@ const HomePage = () => {
               </p>
               <div className="hero-actions">
                 <Button variant="primary" onClick={() => navigate('/menu')}>Explore Menu</Button>
+                <Button variant="outline" onClick={() => navigate('/membership')}>Farsly Club</Button>
               </div>
-            </div>
-            <div className="hero-visual">
+            </motion.div>
+            <motion.div
+              className="hero-visual"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="hero-img-ring"></div>
               <img
                 src={`${import.meta.env.BASE_URL}assets/images/hero-bowl.jpg`}
                 alt="Farsly signature salmon poke bowl"
                 className="hero-img"
               />
-              <div className="hero-nutri-card">
+              <motion.div
+                className="hero-nutri-card"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <span className="hero-nutri-name">Salmon Signature</span>
                 <span className="hero-nutri-desc">
                   Wild-caught salmon, avocado, edamame &amp; ponzu
                 </span>
                 <span className="hero-nutri-stat">42g protein</span>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
         </section>
 
@@ -80,7 +99,7 @@ const HomePage = () => {
             2. PHILOSOPHY
             ══════════════════════════════════ */}
         <section className="philosophy">
-          <div className="container philosophy-grid">
+          <Reveal className="container philosophy-grid">
             <div className="philosophy-visual">
               <img
                 src={`${import.meta.env.BASE_URL}assets/images/farm-to-bowl.jpg`}
@@ -111,7 +130,7 @@ const HomePage = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* ══════════════════════════════════
@@ -119,17 +138,17 @@ const HomePage = () => {
             ══════════════════════════════════ */}
         <section className="farm-section">
           <div className="container">
-            <div className="section-header">
+            <Reveal className="section-header">
               <span className="eyebrow eyebrow--coral">The Journey</span>
               <h2>Farm to Bowl</h2>
               <p>
                 We trace every ingredient back to its source, ensuring peak
                 freshness from harvest to your hands.
               </p>
-            </div>
+            </Reveal>
 
-            <div className="farm-track">
-              <div className="farm-step">
+            <StaggerGrid className="farm-track">
+              <StaggerItem className="farm-step">
                 <div className="farm-step-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75" />
@@ -137,8 +156,8 @@ const HomePage = () => {
                 </div>
                 <h4>Sustainably Sourced</h4>
                 <p>Partnering with local farms and certified sustainable fisheries.</p>
-              </div>
-              <div className="farm-step">
+              </StaggerItem>
+              <StaggerItem className="farm-step">
                 <div className="farm-step-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10" />
@@ -147,8 +166,8 @@ const HomePage = () => {
                 </div>
                 <h4>Fresh Daily</h4>
                 <p>Prepared from scratch every single morning.</p>
-              </div>
-              <div className="farm-step">
+              </StaggerItem>
+              <StaggerItem className="farm-step">
                 <div className="farm-step-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -156,8 +175,8 @@ const HomePage = () => {
                 </div>
                 <h4>Chef Crafted</h4>
                 <p>Balanced flavors designed by culinary experts.</p>
-              </div>
-              <div className="farm-step">
+              </StaggerItem>
+              <StaggerItem className="farm-step">
                 <div className="farm-step-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -165,8 +184,8 @@ const HomePage = () => {
                 </div>
                 <h4>Nutrient Dense</h4>
                 <p>Packed with the protein and vitamins you need.</p>
-              </div>
-            </div>
+              </StaggerItem>
+            </StaggerGrid>
           </div>
         </section>
 
@@ -175,42 +194,60 @@ const HomePage = () => {
             ══════════════════════════════════ */}
         <section className="signatures">
           <div className="container">
-            <div className="section-header">
+            <Reveal className="section-header">
               <span className="eyebrow eyebrow--coral">Chef's Picks</span>
               <h2>Signature Bowls</h2>
               <p>
                 Perfectly balanced recipes designed to satisfy. Try our most
                 loved combinations.
               </p>
-            </div>
+            </Reveal>
 
-            <div className="signatures-grid">
+            <StaggerGrid className="signatures-grid">
               {signatureBowls.map((bowl) => (
-                <CardMenu
-                  key={bowl.id}
-                  id={bowl.id}
-                  image={bowl.image}
-                  category={bowl.category}
-                  name={bowl.name}
-                  description={bowl.description}
-                  rating={bowl.rating}
-                  reviewCount={bowl.reviewCount}
-                  ingredients={bowl.ingredients}
-                  price={bowl.price}
-                  calories={bowl.calories}
-                  protein={bowl.protein}
-                  badge={bowl.badge}
-                  isFavorite={isFavorite(bowl.id)}
-                  onFavorite={() => toggleFavorite(bowl)}
-                  onAddToCart={() => addToCart(bowl)}
-                />
+                <StaggerItem key={bowl.id}>
+                  <CardMenu
+                    id={bowl.id}
+                    image={bowl.image}
+                    category={bowl.category}
+                    name={bowl.name}
+                    description={bowl.description}
+                    rating={bowl.rating}
+                    reviewCount={bowl.reviewCount}
+                    ingredients={bowl.ingredients}
+                    price={bowl.price}
+                    calories={bowl.calories}
+                    protein={bowl.protein}
+                    badge={bowl.badge}
+                    isFavorite={isFavorite(bowl.id)}
+                    onFavorite={() => toggleFavorite(bowl)}
+                    onAddToCart={() => addToCart(bowl)}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
 
             <div className="signatures-cta">
               <Button variant="outline" onClick={() => navigate('/menu')}>View Full Menu</Button>
             </div>
           </div>
+        </section>
+
+        {/* ══════════════════════════════════
+            5. FARSLY CLUB MEMBERSHIP
+            ══════════════════════════════════ */}
+        <section className="club-section">
+          <Reveal className="container club-inner">
+            <span className="eyebrow eyebrow--coral">Rewards &amp; Perks</span>
+            <h2>Join the Farsly Club</h2>
+            <p>
+              Earn 1 point for every $1 spent, unlock up to 15% member savings,
+              free delivery, and seasonal complimentary bowls.
+            </p>
+            <Button variant="primary" onClick={() => navigate('/membership')}>
+              Explore Membership
+            </Button>
+          </Reveal>
         </section>
 
 

@@ -7,7 +7,7 @@ import Navbar from '../../components/Navbar';
 import PageHeader from '../../components/PageHeader';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
-import { apiCreateOrder } from '../../utils/api';
+import { apiCreateOrder, apiValidatePromo } from '../../utils/api';
 import { resolveImageUrl, DEFAULT_FOOD_PLACEHOLDER } from '../../utils/imageUtils';
 import './Cart.css';
 
@@ -19,15 +19,49 @@ const customerLinks = [
 const ORDER_TYPES = ['Takeaway', 'Dine-in', 'Delivery'];
 
 const Checkout = () => {
-  const { cart, cartSubtotal, formatPrice, clearCart, favorites, cartCount } = useContext(ShopContext);
+  const {
+    cart,
+    cartSubtotal,
+    formatPrice,
+    clearCart,
+    favorites,
+    cartCount,
+    appliedPromo,
+    applyPromo,
+    clearPromo,
+    promoDiscount,
+  } = useContext(ShopContext);
   const { user, logout } = useContext(AuthContext);
   const { addOrder } = useOrders();
   const navigate = useNavigate();
 
   const [orderType, setOrderType] = useState('Takeaway');
   const [notes, setNotes] = useState('');
+  const [promoInput, setPromoInput] = useState(() => appliedPromo?.code || '');
+  const [promoFeedback, setPromoFeedback] = useState(null);
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  const deliveryFee =
+    orderType === 'Delivery' ? (cartSubtotal >= 30 ? 0 : 3) : 0;
+  const finalTotal = Math.max(0, cartSubtotal - promoDiscount + deliveryFee);
+
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    try {
+      setIsValidatingPromo(true);
+      setPromoFeedback(null);
+      const res = await apiValidatePromo(code, cartSubtotal);
+      applyPromo(res.promo);
+      setPromoFeedback({ type: 'success', text: `Applied ${res.promo.code}: -${formatPrice(res.discountAmount)}` });
+    } catch (err) {
+      setPromoFeedback({ type: 'error', text: err.message || 'Invalid promo code.' });
+    } finally {
+      setIsValidatingPromo(false);
+    }
+  };
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
@@ -51,6 +85,7 @@ const Checkout = () => {
         items: itemsPayload,
         orderType,
         notes: notes.trim(),
+        promoCode: appliedPromo?.code || undefined,
       });
 
       // Add to orders context & clear cart only after successful creation
@@ -59,8 +94,12 @@ const Checkout = () => {
       }
       clearCart();
 
-      // Navigate to customer dashboard to view order
-      navigate('/customer', { replace: true });
+      // Navigate directly to live Order Tracking for the newly created order
+      if (newOrder?.id) {
+        navigate(`/customer/track/${newOrder.id}`, { replace: true });
+      } else {
+        navigate('/customer', { replace: true });
+      }
     } catch (err) {
       setError(err.message || 'Failed to place order. Please try again.');
     } finally {
@@ -195,11 +234,91 @@ const Checkout = () => {
                   />
                 </div>
 
+                {/* Promo Code Input */}
+                <div style={{ marginBottom: '18px' }}>
+                  <label htmlFor="checkout-promo" style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#4B5563' }}>
+                    Promo / Voucher Code
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input
+                      id="checkout-promo"
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                      placeholder="e.g. FARREL10 or SURPRISE15"
+                      style={{
+                        flex: 1,
+                        padding: '9px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid #E5E7EB',
+                        fontSize: '13px',
+                        textTransform: 'uppercase',
+                      }}
+                    />
+                    {appliedPromo ? (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          clearPromo();
+                          setPromoInput('');
+                          setPromoFeedback(null);
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        onClick={handleApplyPromo}
+                        disabled={isValidatingPromo || !promoInput.trim()}
+                      >
+                        {isValidatingPromo ? '...' : 'Apply'}
+                      </Button>
+                    )}
+                  </div>
+                  {appliedPromo && !promoFeedback && (
+                    <p style={{ fontSize: '12px', color: '#2E694D', marginTop: '6px', fontWeight: '600' }}>
+                      Promo {appliedPromo.code} active (-{formatPrice(promoDiscount)})
+                    </p>
+                  )}
+                  {promoFeedback && (
+                    <p
+                      style={{
+                        fontSize: '12px',
+                        color: promoFeedback.type === 'success' ? '#2E694D' : '#DC2626',
+                        marginTop: '6px',
+                        fontWeight: '600',
+                      }}
+                    >
+                      {promoFeedback.text}
+                    </p>
+                  )}
+                </div>
+
                 <div className="cart-summary-divider"></div>
+
+                <div className="cart-summary-row" style={{ marginTop: '12px' }}>
+                  <span>Subtotal</span>
+                  <span>{formatPrice(cartSubtotal)}</span>
+                </div>
+
+                {promoDiscount > 0 && (
+                  <div className="cart-summary-row" style={{ color: '#2E694D', fontWeight: '600' }}>
+                    <span>Promo ({appliedPromo?.code})</span>
+                    <span>-{formatPrice(promoDiscount)}</span>
+                  </div>
+                )}
+
+                {orderType === 'Delivery' && (
+                  <div className="cart-summary-row">
+                    <span>Delivery Fee</span>
+                    <span>{deliveryFee === 0 ? 'FREE' : formatPrice(deliveryFee)}</span>
+                  </div>
+                )}
 
                 <div className="cart-summary-row cart-summary-total" style={{ margin: '16px 0' }}>
                   <span>Total Due</span>
-                  <span>{formatPrice(cartSubtotal)}</span>
+                  <span>{formatPrice(finalTotal)}</span>
                 </div>
 
                 <Button
@@ -209,7 +328,7 @@ const Checkout = () => {
                   className="cart-checkout-btn"
                   style={{ width: '100%' }}
                 >
-                  {isSubmitting ? 'Placing Order...' : `Place Order (${formatPrice(cartSubtotal)})`}
+                  {isSubmitting ? 'Placing Order...' : `Place Order (${formatPrice(finalTotal)})`}
                 </Button>
               </form>
             </div>

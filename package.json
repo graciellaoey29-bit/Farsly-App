@@ -9,6 +9,8 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
     "start:backend": "npm --prefix backend run start",
+    "migrate:backend": "npm --prefix backend run migrate",
+    "seed:backend": "npm --prefix backend run seed",
     "build": "npm --prefix frontend run build",
     "build:frontend": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",

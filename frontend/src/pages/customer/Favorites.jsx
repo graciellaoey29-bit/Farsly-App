@@ -5,12 +5,14 @@ import Navbar from '../../components/Navbar';
 import CardMenu from '../../components/CardMenu';
 import EmptyState from '../../components/EmptyState';
 import PageHeader from '../../components/PageHeader';
+import { StaggerGrid, StaggerItem } from '../../components/Motion';
 import { useNavigate } from 'react-router-dom';
 import './Favorites.css';
 
 const customerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Menu', href: '/menu' },
+  { label: 'Membership', href: '/membership' },
 ];
 
 const Favorites = () => {
@@ -60,27 +62,29 @@ const Favorites = () => {
             />
           )
         ) : (
-          <div className="favorites-grid">
+          <StaggerGrid className="favorites-grid">
             {favorites.map((item) => (
-              <CardMenu
-                key={item.id}
-                image={item.image}
-                category={item.category}
-                name={item.name}
-                description={item.description}
-                rating={item.rating}
-                reviewCount={item.reviewCount}
-                ingredients={item.ingredients}
-                price={item.price}
-                calories={item.calories}
-                protein={item.protein}
-                badge={item.badge}
-                isFavorite={isFavorite(item.id)}
-                onFavorite={() => toggleFavorite(item)}
-                onAddToCart={() => addToCart(item)}
-              />
+              <StaggerItem key={item.id}>
+                <CardMenu
+                  id={item.id}
+                  image={item.image}
+                  category={item.category}
+                  name={item.name}
+                  description={item.description}
+                  rating={item.rating}
+                  reviewCount={item.reviewCount}
+                  ingredients={item.ingredients}
+                  price={item.price}
+                  calories={item.calories}
+                  protein={item.protein}
+                  badge={item.badge}
+                  isFavorite={isFavorite(item.id)}
+                  onFavorite={() => toggleFavorite(item)}
+                  onAddToCart={() => addToCart(item)}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         )}
       </main>
     </div>

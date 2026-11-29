@@ -6,6 +6,7 @@ import Button from '../../components/Button';
 import Input from '../../components/Input';
 import StatusBadge from '../../components/StatusBadge';
 import EmptyState from '../../components/EmptyState';
+import { AnimatedModal } from '../../components/Motion';
 import { AuthContext } from '../../context/AuthContext';
 import { apiGetMenu, apiCreateMenuItem, apiUpdateMenuItem, apiDeleteMenuItem } from '../../utils/api';
 import { resolveImageUrl, DEFAULT_FOOD_PLACEHOLDER } from '../../utils/imageUtils';
@@ -575,15 +576,13 @@ const Inventory = () => {
       {/* ══════════════════════════════════════
          CREATE / EDIT MODAL
          ══════════════════════════════════════ */}
-      {showFormModal && (
-        <div className="farsly-inventory-modal-overlay" onClick={closeFormModal}>
-          <div
-            className="farsly-inventory-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="inventory-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        isOpen={showFormModal}
+        onClose={closeFormModal}
+        overlayClassName="farsly-inventory-modal-overlay"
+        dialogClassName="farsly-inventory-modal"
+        ariaLabelledBy="inventory-modal-title"
+      >
             <div className="farsly-inventory-modal-header">
               <h2 id="inventory-modal-title" className="farsly-inventory-modal-title">
                 {editingItem ? 'Edit Menu Item' : 'Add Menu Item'}
@@ -815,23 +814,18 @@ const Inventory = () => {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
 
       {/* ══════════════════════════════════════
          DELETE CONFIRMATION MODAL
          ══════════════════════════════════════ */}
-      {showDeleteModal && deletingItem && (
-        <div className="farsly-inventory-modal-overlay" onClick={closeDeleteModal}>
-          <div
-            className="farsly-inventory-modal farsly-inventory-modal--small"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-modal-title"
-            aria-describedby="delete-modal-desc"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        isOpen={Boolean(showDeleteModal && deletingItem)}
+        onClose={closeDeleteModal}
+        overlayClassName="farsly-inventory-modal-overlay"
+        dialogClassName="farsly-inventory-modal farsly-inventory-modal--small"
+        ariaLabelledBy="delete-modal-title"
+      >
             <div className="farsly-inventory-modal-header">
               <h2 id="delete-modal-title" className="farsly-inventory-modal-title">
                 Confirm Delete
@@ -854,7 +848,7 @@ const Inventory = () => {
               )}
               <p id="delete-modal-desc">
                 Are you sure you want to delete{' '}
-                <strong>&ldquo;{deletingItem.name}&rdquo;</strong>? This action cannot
+                <strong>&ldquo;{deletingItem?.name}&rdquo;</strong>? This action cannot
                 be undone.
               </p>
             </div>
@@ -866,9 +860,7 @@ const Inventory = () => {
                 {isDeleting ? 'Deleting...' : 'Confirm Delete'}
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </div>
   );
 };

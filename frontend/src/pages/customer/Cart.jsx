@@ -12,6 +12,7 @@ import './Cart.css';
 const customerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Menu', href: '/menu' },
+  { label: 'Membership', href: '/membership' },
 ];
 
 const Cart = () => {

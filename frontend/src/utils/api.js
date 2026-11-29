@@ -156,10 +156,67 @@ export async function apiCreateOrder(orderData) {
   });
 }
 
+export async function apiValidatePromo(promoCode, subtotal) {
+  return request('/api/orders/validate-promo', {
+    method: 'POST',
+    body: JSON.stringify({ promoCode, subtotal }),
+  });
+}
+
+/* ──────────────────────────────────────────
+   Farrel AI Meal Assistant
+   ────────────────────────────────────────── */
+
+export async function apiAskFarrel(payload) {
+  return request('/api/ai/farrel', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function apiUpdateOrderStatus(orderId, status) {
   return request(`/api/orders/${orderId}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
+  });
+}
+
+/* ──────────────────────────────────────────
+   Membership (Farsly Club) API
+   ────────────────────────────────────────── */
+
+export async function apiGetMembershipPlans() {
+  return request('/api/membership/plans');
+}
+
+export async function apiGetMembership() {
+  return request('/api/membership');
+}
+
+export async function apiEnrollMembership(tier) {
+  return request('/api/membership/enroll', {
+    method: 'POST',
+    body: JSON.stringify(tier ? { tier } : {}),
+  });
+}
+
+export async function apiUpgradeMembership(tier) {
+  return request('/api/membership/upgrade', {
+    method: 'POST',
+    body: JSON.stringify({ tier }),
+  });
+}
+
+export async function apiRenewMembership() {
+  return request('/api/membership/renew', {
+    method: 'POST',
+  });
+}
+
+export async function apiRedeemVoucher(voucherCode) {
+  return request('/api/membership/redeem', {
+    method: 'POST',
+    body: JSON.stringify({ voucherCode }),
   });
 }
 

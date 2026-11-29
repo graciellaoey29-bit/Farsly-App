@@ -1,10 +1,12 @@
 import { useState, useContext, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { ShopContext } from '../../context/ShopContext';
 import { AuthContext } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar';
 import PageHeader from '../../components/PageHeader';
 import CardMenu from '../../components/CardMenu';
 import EmptyState from '../../components/EmptyState';
+import { StaggerGrid, StaggerItem } from '../../components/Motion';
 import { useNavigate } from 'react-router-dom';
 import { apiGetMenu } from '../../utils/api';
 import './MenuPage.css';
@@ -12,6 +14,7 @@ import './MenuPage.css';
 const customerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Menu', href: '/menu' },
+  { label: 'Membership', href: '/membership' },
 ];
 
 const CATEGORIES = ['All', 'Poke', 'Salads', 'Drinks', 'Seasonal'];
@@ -80,20 +83,23 @@ const MenuPage = () => {
           <ul className="menu-filters">
             {CATEGORIES.map((category) => (
               <li key={category}>
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
                   className={`menu-filter-btn ${activeCategory === category ? 'active' : ''}`}
                   onClick={() => setActiveCategory(category)}
                 >
                   {category}
-                </button>
+                </motion.button>
               </li>
             ))}
           </ul>
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#6B7280' }}>
-            <p>Loading fresh dishes...</p>
+          <div className="farsly-skeleton-grid" aria-label="Loading menu">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="farsly-skeleton farsly-skeleton-card" />
+            ))}
           </div>
         ) : error ? (
           <EmptyState
@@ -123,28 +129,29 @@ const MenuPage = () => {
             onAction={() => setActiveCategory('All')}
           />
         ) : (
-          <div className="menu-grid">
+          <StaggerGrid key={activeCategory} className="menu-grid">
             {filteredData.map((item) => (
-              <CardMenu
-                key={item.id}
-                id={item.id}
-                image={item.image}
-                category={item.category}
-                name={item.name}
-                description={item.description}
-                rating={item.rating}
-                reviewCount={item.reviewCount}
-                ingredients={item.ingredients}
-                price={item.price}
-                calories={item.calories}
-                protein={item.protein}
-                badge={item.badge}
-                isFavorite={isFavorite(item.id)}
-                onFavorite={() => toggleFavorite(item)}
-                onAddToCart={() => addToCart(item)}
-              />
+              <StaggerItem key={item.id}>
+                <CardMenu
+                  id={item.id}
+                  image={item.image}
+                  category={item.category}
+                  name={item.name}
+                  description={item.description}
+                  rating={item.rating}
+                  reviewCount={item.reviewCount}
+                  ingredients={item.ingredients}
+                  price={item.price}
+                  calories={item.calories}
+                  protein={item.protein}
+                  badge={item.badge}
+                  isFavorite={isFavorite(item.id)}
+                  onFavorite={() => toggleFavorite(item)}
+                  onAddToCart={() => addToCart(item)}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         )}
 
 
