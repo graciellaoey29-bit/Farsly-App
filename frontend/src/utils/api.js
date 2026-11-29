@@ -3,7 +3,8 @@
  * All backend requests go through this module to avoid hardcoded URLs.
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const DEFAULT_PROD_API = 'https://farsly-api.kotaawan.net';
+const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_PROD_API).trim().replace(/\/+$/, '');
 
 /**
  * Get the stored JWT token.
@@ -47,10 +48,21 @@ async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    ...options,
-    headers,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      ...options,
+      headers,
+    });
+  } catch (networkErr) {
+    console.error(`[Farsly Web API] Network failure: ${options.method || 'GET'} ${url}`, networkErr);
+    const error = new Error(
+      `Unable to reach API at ${API_BASE}. Please check your connection or server CORS settings.`
+    );
+    error.status = 0;
+    error.url = url;
+    throw error;
+  }
 
   // Parse JSON body (handle empty responses)
   let data;
@@ -62,8 +74,11 @@ async function request(endpoint, options = {}) {
   }
 
   if (!res.ok) {
-    const error = new Error(data.error || `Request failed with status ${res.status}`);
+    const message = data.error || `Request failed with status ${res.status}`;
+    console.error(`[Farsly Web API] HTTP ${res.status}: ${options.method || 'GET'} ${url} - ${message}`);
+    const error = new Error(message);
     error.status = res.status;
+    error.url = url;
     error.data = data;
     throw error;
   }

@@ -40,7 +40,7 @@ export function resolveImageUrl(image, fallback = DEFAULT_FOOD_PLACEHOLDER) {
 
   // 3. Backend uploads (e.g. /uploads/... or uploads/...)
   if (trimmed.startsWith('/uploads/') || trimmed.startsWith('uploads/')) {
-    const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    const apiBase = (import.meta.env.VITE_API_URL || 'https://farsly-api.kotaawan.net').trim().replace(/\/+$/, '');
     const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
     return `${apiBase}${cleanPath}`;
   }

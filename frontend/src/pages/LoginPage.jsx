@@ -39,6 +39,7 @@ export default function LoginPage() {
       login(data.user);
       // Navigation is handled by the useEffect watching `user` from context
     } catch (err) {
+      console.error('[LoginPage] Sign-in failed:', { status: err.status, url: err.url, message: err.message });
       setError(err.message || 'Invalid email or password.');
     } finally {
       setIsLoading(false);
